@@ -7,4 +7,5 @@ export interface RecommendedGame extends Game {
 export interface RecommendationResponse {
     summary: string;
     recommendations: RecommendedGame[];
+    cached?: boolean;
 }

@@ -1,6 +1,7 @@
 import axios from "axios";
 import { getAuth, User } from "firebase/auth";
 import { RecommendationResponse } from "../entities/RecommendedGame";
+import { parseRecommendError } from "./recommend-error";
 
 const backendAxios = axios.create({
     baseURL: "https://api-qai26z4joq-uc.a.run.app",
@@ -33,7 +34,10 @@ class RecommendationClient {
     recommend = (favorites: string[]) => {
         return backendAxios
             .post<RecommendationResponse>(this.endpoint, { favorites })
-            .then((res) => res.data);
+            .then((res) => res.data)
+            .catch((error: unknown) => {
+                throw parseRecommendError(error);
+            });
     };
 }
 

@@ -1,26 +1,52 @@
 import {
   Box,
+  Button,
   GridItem,
   Heading,
   HStack,
   SimpleGrid,
   Spinner,
 } from "@chakra-ui/react";
-import { useParams } from "react-router-dom";
+import { Link as RouterLink, useParams } from "react-router-dom";
 import ExpandableText from "../components/ExpandableText";
 import FavoriteButton from "../components/FavoriteButton";
 import GameAttributes from "../components/GameAttributes";
 import GameSwiperGallery from "../components/GameSwiperGallery";
 import RedditPosts from "../components/RedditPosts";
+import SectionError from "../components/SectionError";
+import SectionErrorBoundary from "../components/SectionErrorBoundary";
 import SimilarGames from "../components/SimilarGames";
+import { sectionCopy } from "../constants/sectionCopy";
 import useGame from "../hooks/useGame";
+import { isNotFoundError } from "../utils/isNotFoundError";
 
 const GameDetailPage = () => {
   const { slug } = useParams();
-  const { data: game, isLoading, error } = useGame(slug!);
+  const { data: game, isLoading, error, refetch } = useGame(slug!);
 
   if (isLoading) return <Spinner role="status" aria-label="Loading" />;
-  if (error || !game) throw error;
+
+  if (error && !isNotFoundError(error)) {
+    return (
+      <SectionError
+        message={sectionCopy.couldntLoadGame}
+        onRetry={() => {
+          void refetch();
+        }}
+      />
+    );
+  }
+
+  if (!game) {
+    return (
+      <Box py={16} textAlign="center" data-testid="game-not-found">
+        <Heading size="lg">{sectionCopy.gameNotFound}</Heading>
+        <Button as={RouterLink} to="/" mt={6} variant="outline">
+          {sectionCopy.backHome}
+        </Button>
+      </Box>
+    );
+  }
 
   return (
     <>
@@ -56,7 +82,9 @@ const GameDetailPage = () => {
               borderWidth="1px solid"
               shadow="xl"
             >
-              <GameSwiperGallery gameId={game.id} />
+              <SectionErrorBoundary message={sectionCopy.mediaUnavailable}>
+                <GameSwiperGallery gameId={game.id} />
+              </SectionErrorBoundary>
             </Box>
             <Box mt={5}>
               <ExpandableText>{game.description_raw}</ExpandableText>

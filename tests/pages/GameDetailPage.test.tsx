@@ -4,7 +4,9 @@ import {
   screen,
   waitForElementToBeRemoved,
 } from "@testing-library/react";
+import { HttpResponse, http } from "msw";
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
 import * as ReactRouterDom from "react-router-dom";
 import { vi } from "vitest";
 import GameDetailPage from "../../src/pages/GameDetailPage";
@@ -15,6 +17,7 @@ import Game, {
   createParentPlatform,
   createPublisher,
 } from "../mocks/db";
+import { server } from "../mocks/server";
 import { simulateDelay, simulateError } from "../utils";
 
 vi.mock("react-router-dom", async () => {
@@ -57,14 +60,35 @@ describe("GameDetailPage", () => {
     expect(getLoadingSkeleton()).toBeInTheDocument();
   });
 
-  it("should throw error when fetching game details fails", () => {
+  it("should show an inline error when fetching game details fails", async () => {
     simulateError("https://api.rawg.io/api/games/" + slug);
     vi.spyOn(ReactRouterDom, "useParams").mockReturnValue({ slug: slug });
-    try {
-      render(<GameDetailPage />, { wrapper: AllProviders });
-    } catch (error) {
-      expect(error).toBeDefined();
-    }
+    render(<GameDetailPage />, { wrapper: AllProviders });
+
+    expect(await screen.findByText(/couldn't load this game/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /oops/i })).not.toBeInTheDocument();
+  });
+
+  it("should show game not found inside the page when RAWG returns 404", async () => {
+    server.use(
+      http.get("https://api.rawg.io/api/games/" + slug, () => {
+        return HttpResponse.json({ detail: "Not found." }, { status: 404 });
+      })
+    );
+    vi.spyOn(ReactRouterDom, "useParams").mockReturnValue({ slug: slug });
+    render(
+      <MemoryRouter>
+        <GameDetailPage />
+      </MemoryRouter>,
+      { wrapper: AllProviders }
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: /game not found/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /home/i })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("heading", { name: /oops/i })).not.toBeInTheDocument();
   });
 
   it("should render heading, description and attributes", async () => {

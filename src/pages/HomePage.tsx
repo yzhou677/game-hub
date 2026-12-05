@@ -2,6 +2,7 @@ import { useAuthStore } from "../authstore";
 import HomeDisplayGamesList from "../components/HomeDisplayGamesList";
 import HomeGamesCarousel from "../components/HomeGamesCarousel";
 import HomeRecommendationsSection from "../components/HomeRecommendationsSection";
+import SectionErrorBoundary from "../components/SectionErrorBoundary";
 import useFavorites from "../hooks/useFavorites";
 
 const OWNER_EMAIL = "yzhou677@gmail.com";
@@ -19,12 +20,20 @@ const HomePage = () => {
 
   return (
     <>
-      <HomeGamesCarousel />
+      <SectionErrorBoundary>
+        <HomeGamesCarousel />
+      </SectionErrorBoundary>
       {canUseRecommendations && favorites.length > 0 && (
-        <HomeRecommendationsSection favorites={favorites} />
+        <SectionErrorBoundary>
+          <HomeRecommendationsSection favorites={favorites} />
+        </SectionErrorBoundary>
       )}
-      <HomeDisplayGamesList displayMode="releasedThisMonth" />
-      <HomeDisplayGamesList displayMode="allTimeTop100" />
+      <SectionErrorBoundary>
+        <HomeDisplayGamesList displayMode="releasedThisMonth" />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary>
+        <HomeDisplayGamesList displayMode="allTimeTop100" />
+      </SectionErrorBoundary>
     </>
   );
 };

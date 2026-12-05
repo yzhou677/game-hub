@@ -11,9 +11,11 @@ import {
 import { useRef } from "react";
 import ImageGallery, { ReactImageGalleryItem } from "react-image-gallery";
 import { useNavigate } from "react-router-dom";
+import { sectionCopy } from "../constants/sectionCopy";
 import Game from "../entities/Game";
 import useGamesDisplay from "../hooks/useGamesDisplay";
 import { GalleryItem } from "../types/galleryItem";
+import SectionError from "./SectionError";
 
 function Thumbnails({ item }: { item: ReactImageGalleryItem }) {
   return (
@@ -95,17 +97,30 @@ function GameCardSlide({ game }: { game: Game }) {
 }
 
 const HomeGamesCarousel = () => {
-  const { data, isLoading, error } = useGamesDisplay({
+  const { data, isLoading, error, refetch } = useGamesDisplay({
     mode: "bestOfYear",
     count: 6,
   });
-  if (error) throw error;
-
   const navigate = useNavigate();
   const currentIndex = useRef(0);
-
   const isMdUp = useBreakpointValue({ base: false, md: true }) ?? false;
   const showThumbnails = isMdUp;
+
+  if (error) {
+    return (
+      <Box>
+        <Heading size="lg" textAlign="center" mb={2}>
+          {sectionCopy.featuredGames}
+        </Heading>
+        <SectionError
+          message={sectionCopy.couldntLoadGames}
+          onRetry={() => {
+            void refetch();
+          }}
+        />
+      </Box>
+    );
+  }
 
   const games: Game[] = data?.results ?? [];
   if (isLoading || games.length <= 0) return null;
@@ -121,7 +136,7 @@ const HomeGamesCarousel = () => {
 
   return (
     <>
-      <Heading size="lg">Featured Games</Heading>
+      <Heading size="lg">{sectionCopy.featuredGames}</Heading>
       <Box className="rounded-2xl overflow-hidden">
         <ImageGallery
           items={items}
