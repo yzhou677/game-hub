@@ -18,6 +18,11 @@ const HomePage = () => {
   const canUseRecommendations =
     !!user && user.email === OWNER_EMAIL && !favLoading && !favError;
 
+  const favoriteKey = [...favorites]
+    .map((game) => game.id)
+    .sort((a, b) => a - b)
+    .join(",");
+
   return (
     <>
       <SectionErrorBoundary>
@@ -25,7 +30,10 @@ const HomePage = () => {
       </SectionErrorBoundary>
       {canUseRecommendations && favorites.length > 0 && (
         <SectionErrorBoundary>
-          <HomeRecommendationsSection favorites={favorites} />
+          <HomeRecommendationsSection
+            key={favoriteKey}
+            favorites={favorites}
+          />
         </SectionErrorBoundary>
       )}
       <SectionErrorBoundary>
