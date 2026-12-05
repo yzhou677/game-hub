@@ -8,7 +8,7 @@ const RatingBadge = ({
 }: {
   rating: number;
   reviewCount: number;
-  ratings: { id: number; title: string; count: number; percent: number }[];
+  ratings?: { id: number; title: string; count: number; percent: number }[] | null;
 }) => {
   if (rating < 3) return null;
   const ratingInfo = ratingMap[rating];
@@ -33,7 +33,7 @@ const RatingBadge = ({
       </Text>
 
       <HStack spacing={6} flexWrap="wrap">
-        {[...ratings]
+        {[...(ratings ?? [])]
           .sort((a, b) => b.id - a.id)
           .map((r) => {
             const colorInfo = ratingsColorMap[r.id];
