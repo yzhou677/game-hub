@@ -20,6 +20,7 @@ export default interface Game {
     metacritic: number;
     rating_top: number;
     rating: number;
+    ratings: { id: number; title: string; count: number; percent: number }[];
     added: Date;
     released: Date;
 }
@@ -75,6 +76,12 @@ export const db = factory({
         metacritic: () => faker.number.int({ min: 80, max: 99 }),
         rating_top: () => faker.number.int({ min: 1, max: 5 }),
         rating: () => faker.number.int({ min: 1, max: 5 }),
+        ratings: () => [
+            { id: 5, title: "exceptional", count: 120, percent: 60 },
+            { id: 4, title: "recommended", count: 40, percent: 20 },
+            { id: 3, title: "meh", count: 30, percent: 15 },
+            { id: 1, title: "skip", count: 10, percent: 5 },
+        ],
         added: faker.date.recent,
         released: faker.date.past
     }

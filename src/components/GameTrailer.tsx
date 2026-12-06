@@ -1,4 +1,5 @@
 import useTrailers from "../hooks/useTrailers";
+import { MediaUnavailableNote } from "./SectionError";
 
 interface Props {
   gameId: number;
@@ -9,7 +10,7 @@ const GameTrailer = ({ gameId }: Props) => {
 
   if (isLoading) return null;
 
-  if (error) throw error;
+  if (error) return <MediaUnavailableNote />;
 
   const first = data?.results[0];
   return first ? (

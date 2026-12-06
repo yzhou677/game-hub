@@ -2,6 +2,7 @@ import { useAuthStore } from "../authstore";
 import HomeDisplayGamesList from "../components/HomeDisplayGamesList";
 import HomeGamesCarousel from "../components/HomeGamesCarousel";
 import HomeRecommendationsSection from "../components/HomeRecommendationsSection";
+import SectionErrorBoundary from "../components/SectionErrorBoundary";
 import useFavorites from "../hooks/useFavorites";
 
 const OWNER_EMAIL = "yzhou677@gmail.com";
@@ -17,14 +18,30 @@ const HomePage = () => {
   const canUseRecommendations =
     !!user && user.email === OWNER_EMAIL && !favLoading && !favError;
 
+  const favoriteKey = [...favorites]
+    .map((game) => game.id)
+    .sort((a, b) => a - b)
+    .join(",");
+
   return (
     <>
-      <HomeGamesCarousel />
+      <SectionErrorBoundary>
+        <HomeGamesCarousel />
+      </SectionErrorBoundary>
       {canUseRecommendations && favorites.length > 0 && (
-        <HomeRecommendationsSection favorites={favorites} />
+        <SectionErrorBoundary>
+          <HomeRecommendationsSection
+            key={favoriteKey}
+            favorites={favorites}
+          />
+        </SectionErrorBoundary>
       )}
-      <HomeDisplayGamesList displayMode="releasedThisMonth" />
-      <HomeDisplayGamesList displayMode="allTimeTop100" />
+      <SectionErrorBoundary>
+        <HomeDisplayGamesList displayMode="releasedThisMonth" />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary>
+        <HomeDisplayGamesList displayMode="allTimeTop100" />
+      </SectionErrorBoundary>
     </>
   );
 };

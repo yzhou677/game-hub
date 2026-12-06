@@ -1,13 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "../authstore";
 import { RecommendationResponse } from "../entities/RecommendedGame";
+import { RecommendError } from "../services/recommend-error";
 import recommendationClient from "../services/recommendation-service";
 
 const useRecommendations = (favorites: string[]) => {
     const user = useAuthStore((s) => s.user);
     const stableKey = JSON.stringify([...favorites].sort());
 
-    return useQuery<RecommendationResponse, Error>({
+    return useQuery<RecommendationResponse, RecommendError>({
         queryKey: ["recommendations", user?.uid, stableKey],
         queryFn: async () => {
             if (!user || !favorites.length)
@@ -22,7 +23,7 @@ const useRecommendations = (favorites: string[]) => {
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
         refetchOnMount: false,
-        retry: 1
+        retry: false,
     });
 }
 

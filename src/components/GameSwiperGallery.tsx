@@ -4,6 +4,7 @@ import Trailer from "../entities/Trailer";
 import useScreenshots from "../hooks/useScreenshots";
 import useTrailers from "../hooks/useTrailers";
 import { GalleryItem } from "../types/galleryItem";
+import { MediaUnavailableNote } from "./SectionError";
 
 interface Props {
   gameId: number;
@@ -58,10 +59,10 @@ const GameSwiperGallery = ({ gameId }: Props) => {
 
   if (isLoading) return null;
 
-  if (trailersError) throw trailersError;
-  if (screenshotsError) throw screenshotsError;
+  const screenshotResults = screenshotsError ? [] : screenshots?.results ?? [];
+  const trailerResults = trailersError ? [] : trailers?.results ?? [];
 
-  const screenshotsItems: GalleryItem[] = (screenshots?.results ?? []).map(
+  const screenshotsItems: GalleryItem[] = screenshotResults.map(
     (s) => ({
       original: s.image,
       thumbnail: s.image,
@@ -71,10 +72,15 @@ const GameSwiperGallery = ({ gameId }: Props) => {
     })
   );
 
-  const trailerItems = trailers?.results;
+  const trailerItems = trailerResults;
   let items: GalleryItem[] = screenshotsItems;
 
-  if (trailerItems?.length) {
+  if (items.length === 0 && !trailerItems.length) {
+    if (trailersError || screenshotsError) return <MediaUnavailableNote />;
+    return null;
+  }
+
+  if (trailerItems.length) {
     const trailerGalleryItems: GalleryItem[] = trailerItems.map((trailer) => {
       const trailerSrc = trailer.data[480];
 
