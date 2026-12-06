@@ -6,8 +6,9 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
-import GenreList from "../../src/components/GenreList";
+import SideBar from "../../src/components/SideBar";
 import Genre from "../../src/entities/Genre";
 import AllProviders from "../AllProviders";
 import { createGenre, deleteGenres } from "../mocks/db";
@@ -20,7 +21,7 @@ vi.mock("../../src/hooks/useGenres", async () => {
   };
 });
 
-describe("GenreList", () => {
+describe("SideBar genres", () => {
   const genres: Genre[] = [];
   const names: Set<string> = new Set();
   const duplicates: Genre[] = [];
@@ -39,12 +40,16 @@ describe("GenreList", () => {
   });
 
   afterAll(() => {
-    const genreIds = genres.map((g) => g.id);
-    deleteGenres(genreIds);
+    deleteGenres(genres.map((g) => g.id));
   });
 
   const renderComponent = () => {
-    render(<GenreList />, { wrapper: AllProviders });
+    render(
+      <MemoryRouter>
+        <SideBar />
+      </MemoryRouter>,
+      { wrapper: AllProviders }
+    );
 
     const getHeading = () => screen.queryByRole("heading", { name: /genres/i });
     const getLoadingSkeleton = () =>
@@ -74,7 +79,7 @@ describe("GenreList", () => {
     expect(getHeading()).not.toBeInTheDocument();
   });
 
-  it("should render heading and a list of genres", async () => {
+  it("should render a genres heading and a button for each genre", async () => {
     const { getHeading, getLoadingSkeleton } = renderComponent();
 
     await waitForElementToBeRemoved(getLoadingSkeleton);
@@ -87,7 +92,7 @@ describe("GenreList", () => {
     });
   });
 
-  it("should change fontWeight to bold on button click", async () => {
+  it("should bold the genre button after it is selected", async () => {
     const { getLoadingSkeleton } = renderComponent();
 
     await waitForElementToBeRemoved(getLoadingSkeleton);

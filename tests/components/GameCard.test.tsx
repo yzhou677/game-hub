@@ -75,7 +75,9 @@ describe("GameCard", () => {
   it("should render the game link with correct text and URL", () => {
     renderComponent();
 
-    const link = screen.getByRole("link", { name: game.name });
+    const link = screen.getByRole("link", {
+      name: new RegExp(game.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+    });
     expect(link).toBeInTheDocument();
     expect(link.getAttribute("href")).toBe("/games/" + game.slug);
   });

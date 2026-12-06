@@ -11,6 +11,7 @@ afterAll(() => server.close());
 global.ResizeObserver = ResizeObserver
 
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
+window.Element.prototype.scrollTo = vi.fn();
 window.HTMLElement.prototype.hasPointerCapture = vi.fn();
 window.HTMLElement.prototype.releasePointerCapture = vi.fn();
 
