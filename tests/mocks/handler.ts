@@ -24,7 +24,7 @@ export const handlers = [
 
   http.get(baseURL + '/games', ({ request }) => {
     const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get('page')!);
+    const page = parseInt(url.searchParams.get('page') || '1');
     const ordering = url.searchParams.get('ordering');
     let genreId: number;
     let platformId: number;

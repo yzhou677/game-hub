@@ -98,7 +98,7 @@ describe("GameDetailPage", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: new RegExp(game.name, "i"),
+        name: new RegExp(game.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
       })
     ).toBeInTheDocument();
     expect(screen.getByText(game.description_raw)).toBeInTheDocument();

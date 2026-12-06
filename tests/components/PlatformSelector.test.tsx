@@ -61,22 +61,27 @@ describe("PlatformSelector", () => {
   it("should render default button label when no platform is selected", async () => {
     renderComponent();
 
-    const menuButton = await screen.findByTestId("plselected");
-    expect(menuButton).toHaveTextContent("Platforms");
+    const menuButton = await screen.findByRole("button", { name: /platforms/i });
+    expect(menuButton).toBeInTheDocument();
   });
 
   it("should render a list of platforms", async () => {
     renderComponent();
 
-    platforms.forEach(async (platform) => {
-      expect(await screen.findByText(platform.name)).toBeInTheDocument();
-    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /platforms/i }));
+
+    for (const platform of platforms) {
+      expect(
+        await screen.findByRole("menuitem", { name: platform.name })
+      ).toBeInTheDocument();
+    }
   });
 
   it("should render menu button label as selected menu item", async () => {
     renderComponent();
 
-    const menuButton = await screen.findByTestId("plselected");
+    const menuButton = await screen.findByRole("button", { name: /platforms/i });
     const user = userEvent.setup();
     await user.click(menuButton);
 

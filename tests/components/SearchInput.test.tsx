@@ -5,6 +5,7 @@ import React from "react";
 import { MemoryRouter, useNavigate } from "react-router-dom";
 import { vi } from "vitest";
 import SearchInput from "../../src/components/SearchInput";
+import useGameQueryStore from "../../src/store";
 import AllProviders from "../AllProviders";
 
 vi.mock("react-router-dom", async () => {
@@ -20,6 +21,7 @@ describe("SearchInput", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    useGameQueryStore.setState({ gameQuery: {} });
     (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
   });
 
@@ -48,6 +50,7 @@ describe("SearchInput", () => {
     const user = userEvent.setup();
     await user.type(searchInput(), "Mario{enter}");
 
-    expect(mockNavigate).toHaveBeenCalledWith("/");
+    expect(useGameQueryStore.getState().gameQuery.searchText).toBe("Mario");
+    expect(mockNavigate).toHaveBeenCalledWith("/games");
   });
 });

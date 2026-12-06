@@ -15,7 +15,7 @@ describe("Router", () => {
 
   const expectNavBarInTheDocument = () => {
     expect(screen.getByPlaceholderText(/search games/i)).toBeInTheDocument();
-    expect(screen.getByText(/dark mode/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /login/i })).toBeInTheDocument();
   };
 
   beforeAll(() => {
@@ -35,7 +35,9 @@ describe("Router", () => {
     navigateTo("/");
 
     expectNavBarInTheDocument();
-    expect(screen.getByRole("heading", { name: /games/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /new releases this month/i })
+    ).toBeInTheDocument();
   });
 
   it("should render the game detail page for /games/:slug", async () => {
