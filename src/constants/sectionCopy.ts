@@ -18,6 +18,8 @@ export const sectionCopy = {
   backHome: "Home",
   whyTheseGames: "Why these games",
   recommendedForYou: "Recommended for you",
+  aiLimitReached:
+    "AI picks are used up for today. These are picked from your favorite genres.",
   featuredGames: "Featured Games",
   fallbackSummaryNoGenre: "Top-rated games, picked from your favorites.",
   fallbackSummary: (genre: string) =>

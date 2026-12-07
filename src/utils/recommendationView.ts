@@ -1,5 +1,9 @@
 export const HIDDEN_RECOMMEND_CODES = new Set(["FORBIDDEN", "INVALID_INPUT"]);
 export const SIGN_IN_RECOMMEND_CODE = "UNAUTHENTICATED";
+export const DAILY_LIMIT_CODES = new Set([
+  "DAILY_LIMIT_USER",
+  "DAILY_LIMIT_GLOBAL",
+]);
 
 export type RecommendationMode =
   | "hidden"

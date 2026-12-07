@@ -30,6 +30,22 @@ describe("parseRecommendError", () => {
     });
   });
 
+  it("keeps a 429 daily limit code from the backend body", () => {
+    const error = axiosWithResponse(429, {
+      error: {
+        code: "DAILY_LIMIT_USER",
+        message: "Daily limit reached",
+        resetAt: "2026-12-07T06:00:00Z",
+      },
+    });
+
+    expect(parseRecommendError(error)).toEqual({
+      code: "DAILY_LIMIT_USER",
+      status: 429,
+      message: "Daily limit reached",
+    });
+  });
+
   it("uses the HTTP status when the body has no code", () => {
     const error = axiosWithResponse(401, {});
 

@@ -9,6 +9,7 @@ import useFallbackRecommendations from "../hooks/useFallbackRecommendations";
 import useRecommendations from "../hooks/useRecommendations";
 import useSectionSeen from "../hooks/useSectionSeen";
 import {
+  DAILY_LIMIT_CODES,
   HIDDEN_RECOMMEND_CODES,
   resolveRecommendationMode,
   shouldEnableFallback,
@@ -96,8 +97,10 @@ const HomeRecommendationsSection = ({ favorites }: Props) => {
     committedFallback &&
     (view.mode === "fallback" || view.mode === "skeletons");
 
+  const dailyLimitReached = DAILY_LIMIT_CODES.has(errorCode ?? "");
+
   const retryBoth = () => {
-    void refetch();
+    if (!dailyLimitReached) void refetch();
     void fallback.refetch();
   };
 
@@ -118,6 +121,12 @@ const HomeRecommendationsSection = ({ favorites }: Props) => {
       <Heading size="lg" mb={4} color="white" textAlign="center">
         {sectionCopy.recommendedForYou}
       </Heading>
+
+      {view.mode === "fallback" && dailyLimitReached && (
+        <Text fontSize="sm" color="gray.500" textAlign="center" mb={4}>
+          {sectionCopy.aiLimitReached}
+        </Text>
+      )}
 
       {view.showBanner && (
         <Flex
