@@ -31,9 +31,12 @@ class RecommendationClient {
         this.endpoint = endpoint;
     }
 
-    recommend = (favorites: string[]) => {
+    recommend = (favorites: string[], topGenres: string[] = []) => {
+        const body: { favorites: string[]; topGenres?: string[] } = { favorites };
+        if (topGenres.length > 0) body.topGenres = topGenres;
+
         return backendAxios
-            .post<RecommendationResponse>(this.endpoint, { favorites })
+            .post<RecommendationResponse>(this.endpoint, body)
             .then((res) => res.data)
             .catch((error: unknown) => {
                 throw parseRecommendError(error);
