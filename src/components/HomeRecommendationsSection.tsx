@@ -32,7 +32,7 @@ const HomeRecommendationsSection = ({ favorites }: Props) => {
     isError,
     isFetching: aiFetching,
     refetch,
-  } = useRecommendations(favorites.map((game) => game.name));
+  } = useRecommendations(favorites);
 
   const [delayElapsed, setDelayElapsed] = useState(false);
   const [fallbackOn, setFallbackOn] = useState(false);
