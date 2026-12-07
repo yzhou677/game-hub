@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 import HomeRecommendationsSection from "../../src/components/HomeRecommendationsSection";
+import { sectionCopy } from "../../src/constants/sectionCopy";
 import Game from "../../src/entities/Game";
 import AllProviders from "../AllProviders";
 
@@ -71,6 +72,12 @@ const sectionUi = () => (
 
 const renderSection = () => render(sectionUi());
 
+const failAi = (code: string, status: number) => {
+  harness.ai.isError = true;
+  harness.ai.isFetching = false;
+  harness.ai.error = { code, status, message: code };
+};
+
 const advance = (ms: number) => {
   act(() => {
     vi.advanceTimersByTime(ms);
@@ -119,6 +126,7 @@ describe("HomeRecommendationsSection", () => {
 
     expect(screen.getByRole("heading", { name: /hades/i })).toBeInTheDocument();
     expect(screen.getByText(/because you like rogues/i)).toBeInTheDocument();
+    expect(screen.queryByText(sectionCopy.aiLimitReached)).not.toBeInTheDocument();
     expect(screen.queryByTestId("quick-picks")).not.toBeInTheDocument();
     expect(screen.queryByTestId("ai-ready-banner")).not.toBeInTheDocument();
     expect(harness.fallback.enabledCalls.every((enabled) => enabled === false)).toBe(
@@ -174,19 +182,42 @@ describe("HomeRecommendationsSection", () => {
   });
 
   it("shows Quick picks immediately for AI_UNAVAILABLE", () => {
-    harness.ai.isError = true;
-    harness.ai.isFetching = false;
-    harness.ai.error = {
-      code: "AI_UNAVAILABLE",
-      status: 503,
-      message: "down",
-    };
+    failAi("AI_UNAVAILABLE", 503);
 
     renderSection();
 
     expect(screen.getByTestId("quick-picks")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /celeste/i })).toBeInTheDocument();
+    expect(screen.queryByText(sectionCopy.aiLimitReached)).not.toBeInTheDocument();
     expect(harness.fallback.enabledCalls[0]).toBe(true);
+  });
+
+  it.each(["DAILY_LIMIT_USER", "DAILY_LIMIT_GLOBAL"])(
+    "shows fallback games and the daily limit note for %s",
+    (code) => {
+      failAi(code, 429);
+
+      renderSection();
+
+      expect(screen.getByRole("heading", { name: /celeste/i })).toBeInTheDocument();
+      expect(screen.getByText(sectionCopy.aiLimitReached)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /try again/i })).not.toBeInTheDocument();
+      expect(harness.ai.refetch).not.toHaveBeenCalled();
+    }
+  );
+
+  it("does not refetch AI when the daily limit fallback also fails", () => {
+    failAi("DAILY_LIMIT_USER", 429);
+    harness.fallback.data = undefined;
+    harness.fallback.isSuccess = false;
+    harness.fallback.isError = true;
+
+    renderSection();
+
+    fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+
+    expect(harness.ai.refetch).not.toHaveBeenCalled();
+    expect(harness.fallback.refetch).toHaveBeenCalledTimes(1);
   });
 
   it("asks the user to sign in again when unauthenticated", () => {
